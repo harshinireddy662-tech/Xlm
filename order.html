@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Place an Order — Kushi Universe</title>
+<meta name="robots" content="index, follow">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9972A;--gold-light:#E8B84B;--dark:#1a0f05;--brown:#2d1a08;--brown-mid:#3a2210;--cream:#faf6ee;--cream-dark:#f0e8d8;--text-dark:#1a1108;--text-mid:#5a3e1b;--wa:#25D366;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Jost',sans-serif;background:var(--dark);color:white;min-height:100vh;}
+
+/* NAV */
+nav{background:var(--brown);padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:64px;box-shadow:0 2px 20px rgba(0,0,0,0.3);}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;}
+.nc{width:40px;height:40px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--dark);}
+.nb{font-family:'Cormorant Garamond',serif;font-size:20px;color:white;}
+.nb span{color:var(--gold-light);}
+.back-link{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s;}
+.back-link:hover{color:var(--gold-light);}
+
+/* PROGRESS */
+.progress-bar{background:var(--brown-mid);padding:20px 5%;}
+.prog-steps{display:flex;align-items:center;max-width:480px;margin:0 auto;}
+.prog-step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;}
+.prog-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;border:2px solid rgba(255,255,255,.15);color:rgba(255,255,255,.35);transition:all .3s;}
+.prog-dot.active{background:var(--gold);border-color:var(--gold);color:var(--dark);}
+.prog-dot.done{background:rgba(34,197,94,.15);border-color:#22c55e;color:#22c55e;}
+.prog-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);transition:color .3s;}
+.prog-label.active{color:var(--gold-light);}
+.prog-line{flex:1;height:1px;background:rgba(255,255,255,.1);margin:0 6px;margin-bottom:20px;}
+.prog-line.done{background:var(--gold);}
+
+/* MAIN */
+.main{padding:40px 5% 80px;max-width:640px;margin:0 auto;}
+.step-section{display:none;}
+.step-section.active{display:block;}
+
+.step-tag{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;display:block;}
+.step-title{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,6vw,44px);font-weight:300;line-height:1.1;margin-bottom:6px;}
+.step-sub{font-size:14px;color:rgba(255,255,255,.5);margin-bottom:32px;line-height:1.6;}
+
+/* CATEGORY GRID */
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:32px;}
+.cat-card{background:var(--brown);border:1.5px solid rgba(255,255,255,.08);border-radius:16px;padding:20px 16px;cursor:pointer;transition:all .25s;text-align:center;}
+.cat-card:hover{border-color:rgba(201,151,42,.4);background:rgba(201,151,42,.06);}
+.cat-card.selected{border-color:var(--gold);background:rgba(201,151,42,.1);}
+.cat-card.selected .cat-check{opacity:1;}
+.cat-icon{font-size:28px;display:block;margin-bottom:10px;}
+.cat-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:white;display:block;margin-bottom:4px;}
+.cat-desc{font-size:11px;color:rgba(255,255,255,.4);display:block;}
+.cat-price{font-size:11px;color:var(--gold-light);display:block;margin-top:6px;}
+.cat-check{float:right;margin-top:-8px;margin-right:-4px;font-size:16px;opacity:0;transition:opacity .2s;}
+
+/* FORM */
+.fg{margin-bottom:20px;}
+.flbl{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:8px;display:block;font-weight:500;}
+.finp{width:100%;padding:14px 16px;border:1.5px solid rgba(255,255,255,.1);border-radius:12px;font-family:'Jost',sans-serif;font-size:14px;color:white;background:rgba(255,255,255,.05);outline:none;transition:border .3s;}
+.finp:focus{border-color:var(--gold);}
+.finp::placeholder{color:rgba(255,255,255,.25);}
+textarea.finp{resize:vertical;min-height:100px;}
+select.finp{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(255,255,255,.3)'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;}
+select.finp option{background:var(--brown);color:white;}
+
+.qty-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.req-note{font-size:12px;color:rgba(255,255,255,.3);margin-bottom:24px;}
+
+/* SELECTED CATEGORY PILL */
+.sel-cat-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(201,151,42,.12);border:1px solid rgba(201,151,42,.3);border-radius:50px;padding:8px 16px;font-size:13px;color:var(--gold-light);margin-bottom:24px;}
+.sel-cat-pill button{background:none;border:none;color:rgba(255,255,255,.4);cursor:pointer;font-size:14px;padding:0 0 0 4px;line-height:1;}
+.sel-cat-pill button:hover{color:white;}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:12px;margin-top:28px;}
+.btn-back{flex:1;background:transparent;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);padding:15px;border-radius:50px;font-family:'Jost',sans-serif;font-size:14px;cursor:pointer;transition:all .3s;}
+.btn-back:hover{border-color:rgba(255,255,255,.35);color:white;}
+.btn-next{flex:2;background:var(--gold);color:var(--dark);border:none;padding:15px;border-radius:50px;font-family:'Jost',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .3s;}
+.btn-next:hover{background:var(--gold-light);}
+.btn-next:disabled{opacity:.5;cursor:not-allowed;}
+.btn-full{width:100%;background:var(--gold);color:var(--dark);border:none;padding:16px;border-radius:50px;font-family:'Jost',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .3s;margin-top:28px;}
+.btn-full:hover{background:var(--gold-light);}
+.btn-full:disabled{opacity:.5;cursor:not-allowed;}
+
+.form-err{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:12px;padding:12px 16px;font-size:13px;color:#f87171;margin-bottom:16px;display:none;}
+
+/* SUCCESS */
+.success-wrap{text-align:center;padding:40px 0;}
+.success-icon{font-size:64px;margin-bottom:20px;display:block;}
+.success-title{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;color:white;margin-bottom:10px;}
+.success-sub{font-size:15px;color:rgba(255,255,255,.55);line-height:1.7;margin-bottom:32px;}
+.order-summary{background:var(--brown);border:1px solid rgba(201,151,42,.2);border-radius:20px;padding:24px;text-align:left;margin-bottom:28px;}
+.os-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.os-row:last-child{border-bottom:none;}
+.os-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);}
+.os-val{font-size:14px;color:white;text-align:right;max-width:60%;}
+.btn-wa-big{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--wa);color:white;padding:16px;border-radius:50px;text-decoration:none;font-size:14px;font-weight:500;margin-bottom:12px;transition:filter .2s;}
+.btn-wa-big:hover{filter:brightness(1.1);}
+.btn-another{background:transparent;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);padding:14px;border-radius:50px;font-family:'Jost',sans-serif;font-size:14px;cursor:pointer;width:100%;transition:all .3s;}
+.btn-another:hover{border-color:rgba(255,255,255,.35);color:white;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="nc">K</div>
+    <span class="nb">Kushi <span>Universe</span></span>
+  </a>
+  <a href="/" class="back-link">← Back to site</a>
+</nav>
+
+<div class="progress-bar" id="progress-bar">
+  <div class="prog-steps">
+    <div class="prog-step">
+      <div class="prog-dot active" id="pd1">1</div>
+      <span class="prog-label active" id="pl1">Category</span>
+    </div>
+    <div class="prog-line" id="pline1"></div>
+    <div class="prog-step">
+      <div class="prog-dot" id="pd2">2</div>
+      <span class="prog-label" id="pl2">Your Order</span>
+    </div>
+    <div class="prog-line" id="pline2"></div>
+    <div class="prog-step">
+      <div class="prog-dot" id="pd3">3</div>
+      <span class="prog-label" id="pl3">Your Details</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- STEP 1 -->
+  <div class="step-section active" id="step1">
+    <span class="step-tag">Step 1 of 3</span>
+    <h1 class="step-title">What would you<br>like to order?</h1>
+    <p class="step-sub">Pick a category to get started.</p>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="selectCategory(this,'Birthday Cakes','🎂','From ₹450')">
+        <span class="cat-check">✓</span>
+        <span class="cat-icon">🎂</span>
+        <span class="cat-name">Birthday Cakes</span>
+        <span class="cat-desc">Custom celebration cakes</span>
+        <span class="cat-price">From ₹450</span>
+      </div>
+      <div class="cat-card" onclick="selectCategory(this,'Cold Cakes','❄️','From ₹110/slice')">
+        <span class="cat-check">✓</span>
+        <span class="cat-icon">❄️</span>
+        <span class="cat-name">Cold Cakes</span>
+        <span class="cat-desc">Chilled, creamy delights</span>
+        <span class="cat-price">From ₹110/slice</span>
+      </div>
+      <div class="cat-card" onclick="selectCategory(this,'Biscuits','🍪','From ₹180/kg')">
+        <span class="cat-check">✓</span>
+        <span class="cat-icon">🍪</span>
+        <span class="cat-name">Biscuits</span>
+        <span class="cat-desc">Signature Kaju favourites</span>
+        <span class="cat-price">From ₹180/kg</span>
+      </div>
+      <div class="cat-card" onclick="selectCategory(this,'Sweets','🍬','From ₹25/piece')">
+        <span class="cat-check">✓</span>
+        <span class="cat-icon">🍬</span>
+        <span class="cat-name">Sweets</span>
+        <span class="cat-desc">Traditional Indian mithai</span>
+        <span class="cat-price">From ₹25/piece</span>
+      </div>
+      <div class="cat-card" onclick="selectCategory(this,'Burgers','🍔','From ₹70')">
+        <span class="cat-check">✓</span>
+        <span class="cat-icon">🍔</span>
+        <span class="cat-name">Burgers</span>
+        <span class="cat-desc">Bakery-style hot bites</span>
+        <span class="cat-price">From ₹70</span>
+      </div>
+      <div class="cat-card" onclick="selectCategory(this,'Pastries','🥐','From ₹40')">
+        <span class="cat-check">✓</span>
+        <span class="cat-icon">🥐</span>
+        <span class="cat-name">Pastries</span>
+        <span class="cat-desc">Single-serve happiness</span>
+        <span class="cat-price">From ₹40</span>
+      </div>
+      <div class="cat-card" onclick="selectCategory(this,'Dry Fruits','🥜','From ₹90/250g')">
+        <span class="cat-check">✓</span>
+        <span class="cat-icon">🥜</span>
+        <span class="cat-name">Dry Fruits</span>
+        <span class="cat-desc">Premium, hand-picked</span>
+        <span class="cat-price">From ₹90/250g</span>
+      </div>
+      <div class="cat-card" onclick="selectCategory(this,'Custom Order','✨','Let us know!')">
+        <span class="cat-check">✓</span>
+        <span class="cat-icon">✨</span>
+        <span class="cat-name">Custom Order</span>
+        <span class="cat-desc">Something special?</span>
+        <span class="cat-price">Let us know!</span>
+      </div>
+    </div>
+    <button class="btn-full" id="step1-next" onclick="goStep(2)" disabled>Continue →</button>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-section" id="step2">
+    <span class="step-tag">Step 2 of 3</span>
+    <h2 class="step-title">Tell us about<br>your order</h2>
+    <div id="sel-cat-display"></div>
+    <p class="req-note">* Required fields</p>
+    <div class="form-err" id="err2"></div>
+    <div class="fg">
+      <label class="flbl">Item name *</label>
+      <input id="item" class="finp" type="text" placeholder="e.g. Chocolate Truffle Cake, Kaju Katli, Veg Burger…">
+    </div>
+    <div class="qty-row">
+      <div class="fg">
+        <label class="flbl">Quantity *</label>
+        <input id="quantity" class="finp" type="text" placeholder="e.g. 1 kg, 2 pieces">
+      </div>
+      <div class="fg">
+        <label class="flbl">Delivery date</label>
+        <input id="delivery_date" class="finp" type="date">
+      </div>
+    </div>
+    <div class="fg">
+      <label class="flbl">Delivery time preference</label>
+      <select id="delivery_time" class="finp">
+        <option value="">Any time</option>
+        <option value="Morning (9 AM – 12 PM)">Morning (9 AM – 12 PM)</option>
+        <option value="Afternoon (12 PM – 5 PM)">Afternoon (12 PM – 5 PM)</option>
+        <option value="Evening (5 PM – 11 PM)">Evening (5 PM – 11 PM)</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label class="flbl">Customisation / Special notes</label>
+      <textarea id="customization" class="finp" placeholder="Flavour, size, message on cake, allergies, dietary requirements…"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goStep(1)">← Back</button>
+      <button class="btn-next" onclick="goStep(3)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-section" id="step3">
+    <span class="step-tag">Step 3 of 3</span>
+    <h2 class="step-title">Almost done —<br>your details</h2>
+    <p class="step-sub">We'll confirm your order on WhatsApp.</p>
+    <div class="form-err" id="err3"></div>
+    <div class="fg">
+      <label class="flbl">Full name *</label>
+      <input id="cust-name" class="finp" type="text" placeholder="Your full name">
+    </div>
+    <div class="fg">
+      <label class="flbl">WhatsApp number *</label>
+      <input id="cust-phone" class="finp" type="tel" placeholder="+91 98765 43210">
+    </div>
+    <div class="fg">
+      <label class="flbl">Email (optional)</label>
+      <input id="cust-email" class="finp" type="email" placeholder="your@email.com">
+    </div>
+    <div class="fg">
+      <label class="flbl">Delivery address (optional)</label>
+      <textarea id="cust-address" class="finp" style="min-height:72px;" placeholder="Enter your address, or leave blank if picking up from the bakery"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="goStep(2)">← Back</button>
+      <button class="btn-next" id="submit-btn" onclick="submitOrder()">Place Order 🎂</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="step-section" id="step-success">
+    <div class="success-wrap">
+      <span class="success-icon">🎉</span>
+      <h2 class="success-title">Order placed!</h2>
+      <p class="success-sub">We've received your order and will confirm it on<br>WhatsApp within a few minutes.</p>
+      <div class="order-summary" id="order-summary"></div>
+      <a id="wa-confirm-link" href="#" class="btn-wa-big" target="_blank">💬 Chat with us on WhatsApp</a>
+      <button class="btn-another" onclick="resetForm()">Place another order</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = 'https://ppfjzyqmelqglrxhiiak.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_HuwkrRrTSav811koIdanrQ_jJ-j17dh';
+const BAKERY_PHONE = '919876543210';
+
+let selectedCategory = '';
+let selectedIcon = '';
+let currentStep = 1;
+
+function selectCategory(card, name, icon, price) {
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selectedCategory = name;
+  selectedIcon = icon;
+  document.getElementById('step1-next').disabled = false;
+  document.getElementById('item').placeholder = `e.g. ${getCategoryItemExample(name)}`;
+}
+
+function getCategoryItemExample(cat) {
+  const ex = {
+    'Birthday Cakes': 'Chocolate Truffle Cake, Vanilla Sponge',
+    'Cold Cakes': 'Blueberry Cheesecake, Mousse Cake',
+    'Biscuits': 'Chocolate Kaju Biscuit, Jeera Salt Biscuit',
+    'Sweets': 'Kaju Katli, Motichoor Laddoo',
+    'Burgers': 'Veg Crunch Burger, Paneer Tikka Burger',
+    'Pastries': 'Chocolate Pastry, Black Forest Pastry',
+    'Dry Fruits': 'Mixed Dry Fruits Box, Seedless Raisins',
+    'Custom Order': 'Describe what you would like…',
+  };
+  return ex[cat] || 'Tell us what you want';
+}
+
+function updateProgress(step) {
+  [1,2,3].forEach(n => {
+    const dot = document.getElementById('pd' + n);
+    const lbl = document.getElementById('pl' + n);
+    dot.classList.remove('active','done');
+    lbl.classList.remove('active');
+    if (n < step) { dot.classList.add('done'); dot.textContent = '✓'; }
+    else if (n === step) { dot.classList.add('active'); dot.textContent = n; lbl.classList.add('active'); }
+    else { dot.textContent = n; }
+  });
+  [1,2].forEach(n => {
+    const line = document.getElementById('pline' + n);
+    line.classList.toggle('done', n < step);
+  });
+  document.getElementById('progress-bar').style.display = step === 'success' ? 'none' : 'block';
+}
+
+function goStep(n) {
+  if (n === 3) {
+    const item = document.getElementById('item').value.trim();
+    const qty = document.getElementById('quantity').value.trim();
+    const errEl = document.getElementById('err2');
+    if (!item || !qty) {
+      errEl.textContent = 'Please fill in the item name and quantity.';
+      errEl.style.display = 'block';
+      return;
+    }
+    errEl.style.display = 'none';
+  }
+  currentStep = n;
+  document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  updateProgress(n);
+  if (n === 2) {
+    document.getElementById('sel-cat-display').innerHTML =
+      `<div class="sel-cat-pill">${selectedIcon} ${selectedCategory} <button onclick="goStep(1)" title="Change">✕</button></div>`;
+    const today = new Date(); today.setDate(today.getDate()+1);
+    document.getElementById('delivery_date').min = today.toISOString().split('T')[0];
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function submitOrder() {
+  const name = document.getElementById('cust-name').value.trim();
+  const phone = document.getElementById('cust-phone').value.trim();
+  const email = document.getElementById('cust-email').value.trim();
+  const address = document.getElementById('cust-address').value.trim();
+  const item = document.getElementById('item').value.trim();
+  const quantity = document.getElementById('quantity').value.trim();
+  const customization = document.getElementById('customization').value.trim();
+  const delivery_date = document.getElementById('delivery_date').value;
+  const delivery_time = document.getElementById('delivery_time').value;
+  const errEl = document.getElementById('err3');
+
+  if (!name || !phone) {
+    errEl.textContent = 'Please enter your name and WhatsApp number.';
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Placing order…';
+
+  const payload = {
+    name, phone, category: selectedCategory, item, quantity,
+    customization: customization || null,
+    delivery_date: delivery_date || null,
+    delivery_time: delivery_time || null,
+    address: address || null,
+    email: email || null,
+    status: 'new'
+  };
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const txt = await res.text();
+      let hint = '';
+      try { hint = JSON.parse(txt).message || JSON.parse(txt).hint || ''; } catch(_){}
+      throw new Error(hint || `HTTP ${res.status}`);
+    }
+
+    fetch('/api/notify', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        type: 'order', name, phoneNum: phone, email,
+        category: selectedCategory, item, quantity,
+        customization, deliveryDate: delivery_date,
+        deliveryTime: delivery_time, address
+      })
+    }).catch(()=>{});
+
+    showSuccess({name, phone, item, quantity, delivery_date, delivery_time, customization, address});
+  } catch(err) {
+    errEl.textContent = err.message || 'Something went wrong. Please try WhatsApp to place your order.';
+    errEl.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Place Order 🎂';
+  }
+}
+
+function showSuccess(data) {
+  document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-success').classList.add('active');
+  updateProgress('success');
+
+  const rows = [
+    ['Category', selectedIcon + ' ' + selectedCategory],
+    ['Item', data.item],
+    ['Quantity', data.quantity],
+    data.delivery_date ? ['Delivery date', formatDate(data.delivery_date)] : null,
+    data.delivery_time ? ['Time preference', data.delivery_time] : null,
+    data.customization ? ['Notes', data.customization] : null,
+    data.address ? ['Address', data.address] : null,
+    ['Name', data.name],
+    ['WhatsApp', data.phone],
+  ].filter(Boolean);
+
+  document.getElementById('order-summary').innerHTML = rows.map(([l,v]) =>
+    `<div class="os-row"><span class="os-label">${l}</span><span class="os-val">${escHtml(v)}</span></div>`
+  ).join('');
+
+  const waText = `Hi Kushi Universe! I just placed an order:\n🍰 ${selectedCategory}: ${data.item}\n📦 Qty: ${data.quantity}${data.delivery_date ? '\n📅 Delivery: '+formatDate(data.delivery_date) : ''}\nName: ${data.name}`;
+  document.getElementById('wa-confirm-link').href = `https://wa.me/${BAKERY_PHONE}?text=${encodeURIComponent(waText)}`;
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  const [y,m,d] = iso.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${d} ${months[parseInt(m)-1]} ${y}`;
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function resetForm() {
+  selectedCategory = ''; selectedIcon = ''; currentStep = 1;
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('step1-next').disabled = true;
+  ['item','quantity','customization','delivery_date','cust-name','cust-phone','cust-email','cust-address'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('delivery_time').value = '';
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('submit-btn').textContent = 'Place Order 🎂';
+  goStep(1);
+}
+</script>
+</body>
+</html>
